@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>贪吃蛇</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101b16;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ display:flex;justify-content:center;min-height:100vh;
+}
+main{width:min(94vw,480px);padding:24px 12px}
+h1{color:#70ed91;margin:12px}
+.info{display:flex;justify-content:space-around;margin:20px 0;font-size:18px}
+canvas{width:100%;background:#172820;border:3px solid #477d55;border-radius:12px;touch-action:none}
+button{
+ border:0;border-radius:12px;background:#36a957;color:white;
+ padding:14px 20px;font-size:18px;margin:5px;
+}
+.controls{display:grid;grid-template-columns:repeat(3,65px);justify-content:center;margin:18px}
+.controls button{padding:14px 0}
+#message{margin:12px;color:#a8e9b5}
+</style>
+</head>
+<body>
+<main>
+<h1>🐍 贪吃蛇</h1>
+<div class="info">
+<div>分数：<b id="score">0</b></div>
+<div>最高分：<b id="best">0</b></div>
+</div>
+<canvas id="game" width="360" height="360"></canvas>
+<div id="message">点击开始，吃掉红色食物！</div>
+<button onclick="start()">开始游戏 / 重新开始</button>
+<div class="controls">
+<span></span><button onclick="turn(0,-1)">↑</button><span></span>
+<button onclick="turn(-1,0)">←</button>
+<button onclick="turn(0,1)">↓</button>
+<button onclick="turn(1,0)">→</button>
+</div>
+</main>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const N=18,S=20;
+let snake,food,dir,next,score,timer,running=false;
+let best=Number(localStorage.getItem("snakeBest")||0);
+document.getElementById("best").textContent=best;
+function placeFood(){
+ do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}
+ while(snake.some(p=>p.x===food.x&&p.y===food.y));
+}
+function draw(){
+ ctx.clearRect(0,0,360,360);
+ ctx.fillStyle="#1d3528";
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+ if((x+y)%2===0)ctx.fillRect(x*S,y*S,S,S);
+ }
+ ctx.fillStyle="#ff5555";
+ ctx.beginPath();ctx.arc(food.x*S+10,food.y*S+10,8,0,Math.PI*2);ctx.fill();
+ snake.forEach((p,i)=>{
+ ctx.fillStyle=i===0?"#a0ff9b":"#48c96b";
+ ctx.fillRect(p.x*S+1,p.y*S+1,S-2,S-2);
+ });
+}
+function start(){
+ clearInterval(timer);
+ snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];
+ dir={x:1,y:0};next={x:1,y:0};score=0;running=true;
+ document.getElementById("score").textContent=0;
+ document.getElementById("message").textContent="游戏进行中！";
+ placeFood();draw();
+ timer=setInterval(step,145);
+}
+function turn(x,y){
+ if(!running)return;
+ if(x!==-dir.x||y!==-dir.y)next={x,y};
+}
+function step(){
+ dir=next;
+ const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ if(head.x<0||head.x>=N||head.y<0||head.y>=N||
+ snake.some((p,i)=>i<snake.length-1&&p.x===head.x&&p.y===head.y)){
+ running=false;clearInterval(timer);
+ document.getElementById("message").textContent="游戏结束！点击重新开始再来一次。";
+ return;
+ }
+ snake.unshift(head);
+ if(head.x===food.x&&head.y===food.y){
+ score+=10;
+ document.getElementById("score").textContent=score;
+ if(score>best){
+ best=score;localStorage.setItem("snakeBest",best);
+ document.getElementById("best").textContent=best;
+ }
+ placeFood();
+ }else snake.pop();
+ draw();
+}
+document.addEventListener("keydown",e=>{
+ const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+ if(keys[e.key]){e.preventDefault();turn(...keys[e.key]);}
+});
+let startX=0,startY=0;
+canvas.addEventListener("touchstart",e=>{
+ startX=e.touches[0].clientX;startY=e.touches[0].clientY;
+},{passive:true});
+canvas.addEventListener("touchend",e=>{
+ let dx=e.changedTouches[0].clientX-startX;
+ let dy=e.changedTouches[0].clientY-startY;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<15)return;
+ if(Math.abs(dx)>Math.abs(dy))turn(Math.sign(dx),0);
+ else turn(0,Math.sign(dy));
+});
+draw();
+</script>
+</body>
+</html>
