@@ -3,120 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>贪吃蛇 5.0</title>
+<title>贪吃蛇 6.0</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101b16;color:white;font-family:Arial;text-align:center}
-main{width:min(94vw,460px);margin:auto;padding:16px 10px}
-h1{color:#75ef91;margin:8px}
-.sub{color:#9ab5a0;font-size:12px}
-.panel{background:#1b3024;padding:12px;border-radius:13px;margin:12px 0}
+*{box-sizing:border-box}body{margin:0;background:#101b16;color:#fff;font-family:Arial,sans-serif;text-align:center}
+main{width:min(94vw,460px);margin:auto;padding:14px 10px}h1{color:#75ef91;margin:8px}
+.sub,.small,.footer{color:#9ab5a0;font-size:12px}.panel{background:#1b3024;padding:12px;border-radius:13px;margin:11px 0}
 select,button{border:0;border-radius:10px;padding:11px;background:#36a957;color:white;font-size:14px;margin:4px}
-select{background:#365b43;max-width:100%}
-.info{display:flex;justify-content:space-around;margin:15px 0;font-size:14px}
-.info b{color:#8df6a2}
+select{background:#365b43;max-width:100%}.modeButtons{display:flex;flex-wrap:wrap;justify-content:center}
+.modeButtons button{background:#365b43}.modeButtons button.active{background:#36a957;outline:2px solid #a0ff9b}
+.info{display:flex;justify-content:space-around;margin:14px 0;font-size:14px}.info b,.stats b{color:#8df6a2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:13px}.stats b{display:block;font-size:18px;margin-top:4px}
 canvas{width:100%;display:block;border:3px solid #477d55;border-radius:12px;touch-action:none}
-.board{position:relative}
-#overlay{position:absolute;inset:0;background:#08140dcc;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:12px;color:#8df6a2;font-size:25px;font-weight:bold}
-#overlay small{font-size:14px;color:white;margin-top:12px;padding:0 12px}
-#message{color:#a8e9b5;margin:10px;font-size:13px;min-height:18px}
-.controls{display:grid;grid-template-columns:repeat(3,65px);justify-content:center;margin:12px}
-.controls button{font-size:22px;padding:12px 0}
-.secondary{background:#365b43}
-.footer{font-size:12px;color:#81988a;margin-top:12px}
-.modeButtons{display:flex;flex-wrap:wrap;justify-content:center}
-.modeButtons button{background:#365b43}
-.modeButtons button.active{background:#36a957;outline:2px solid #a0ff9b}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:13px}
-.stats b{display:block;color:#8df6a2;font-size:18px;margin-top:4px}
-ol{padding-left:28px;text-align:left;margin:8px auto;max-width:250px;color:#d7f5dd}
-.small{font-size:12px;color:#a9c6ae}
+.board{position:relative}#overlay{position:absolute;inset:0;background:#08140ddd;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:12px;color:#8df6a2;font-size:24px;font-weight:bold}
+#overlay small{font-size:14px;color:white;margin-top:12px;padding:0 12px}#message{color:#a8e9b5;margin:10px;font-size:13px;min-height:18px}
+.controls{display:grid;grid-template-columns:repeat(3,65px);justify-content:center;margin:12px}.controls button{font-size:22px;padding:12px 0}
+.secondary{background:#365b43}ol{padding-left:28px;text-align:left;margin:8px auto;max-width:260px;color:#d7f5dd}
+.tag{display:inline-block;background:#365b43;padding:5px 9px;border-radius:20px;margin:3px;font-size:12px}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#f4d35e;color:#1c281d;padding:11px 18px;border-radius:24px;font-weight:bold;display:none;z-index:5;box-shadow:0 4px 18px #0008}
+.footer{margin-top:12px}
 </style>
 </head>
-<body>
-<main>
-<h1>🐍 贪吃蛇</h1>
-<div class="sub">SNAKE ARCADE · VERSION 5.0</div>
-
+<body><div id="toast"></div><main>
+<h1>🐍 贪吃蛇</h1><div class="sub">SNAKE ARCADE · VERSION 6.0</div>
 <div class="panel">
-<div>🎮 游戏模式</div>
-<div class="modeButtons">
+<div>🎮 游戏模式</div><div class="modeButtons">
 <button id="classicBtn" class="active" onclick="setMode('classic')">经典模式</button>
 <button id="levelBtn" onclick="setMode('level')">闯关模式</button>
-<button id="timeBtn" onclick="setMode('time')">60秒挑战</button>
+<button id="timeBtn" onclick="setMode('time')">60秒挑战</button></div>
+<div style="margin-top:8px">🎨 蛇的皮肤</div><select id="skin"><option value="green">经典绿</option><option value="blue">冰蓝色</option><option value="purple">梦幻紫</option><option value="rainbow">彩虹色</option></select>
+<div>🌍 地图主题</div><select id="theme"><option value="forest">森林</option><option value="night">夜晚</option><option value="desert">沙漠</option></select>
+<div>⚔️ 游戏难度</div><select id="difficulty"><option value="easy">简单</option><option value="normal" selected>普通</option><option value="hard">困难</option></select>
 </div>
-<div style="margin-top:8px">🎨 蛇的皮肤</div>
-<select id="skin">
-<option value="green">经典绿</option><option value="blue">冰蓝色</option>
-<option value="purple">梦幻紫</option><option value="rainbow">彩虹色</option>
-</select>
-<div>🌍 地图主题</div>
-<select id="theme">
-<option value="forest">森林</option><option value="night">夜晚</option><option value="desert">沙漠</option>
-</select>
-<div>⚔️ 游戏难度</div>
-<select id="difficulty">
-<option value="easy">简单</option><option value="normal" selected>普通</option><option value="hard">困难</option>
-</select>
-</div>
-
-<div class="info">
-<div>分数<br><b id="score">0</b></div>
-<div>最高分<br><b id="best">0</b></div>
-<div>速度<br><b id="speed">1</b></div>
-</div>
-<div class="panel stats">
-<div>关卡<b id="level">—</b></div>
-<div>目标 / 剩余<b id="goal">—</b></div>
-<div>连击<b id="combo">0</b></div>
-</div>
-<div class="panel">
-🎯 今日挑战：获得 200 分
-<div id="daily">今日进度：0 / 200</div>
-<div id="timerText" class="small">经典模式</div>
-</div>
-
-<div class="board">
-<canvas id="game" width="360" height="360"></canvas>
-<div id="overlay">
-<div id="title">🐍 贪吃蛇 5.0</div>
-<small id="subtitle">选择模式，开始挑战！</small>
-</div>
-</div>
-<div id="message">🍎 普通食物 +10　⭐ 金色食物 +50</div>
-<div>
-<button onclick="start()">开始 / 重新开始</button>
-<button class="secondary" onclick="pause()">暂停 / 继续</button>
-<button class="secondary" onclick="toggleSound()" id="sound">🔊 音效开</button>
-</div>
-<div class="controls">
-<span></span><button onclick="turn(0,-1)">↑</button><span></span>
-<button onclick="turn(-1,0)">←</button><button onclick="turn(0,1)">↓</button><button onclick="turn(1,0)">→</button>
-</div>
-<div class="panel">
-<b>🏆 本机排行榜（前五名）</b>
-<ol id="ranking"><li>暂无记录</li></ol>
-<div class="small">记录保存在当前浏览器中</div>
-</div>
-<div class="panel">
-<b>🎖️ 成就墙</b>
-<div id="achievements" class="small">尚未解锁成就</div>
-</div>
+<div class="info"><div>分数<br><b id="score">0</b></div><div>最高分<br><b id="best">0</b></div><div>速度<br><b id="speed">1</b></div></div>
+<div class="panel stats"><div>关卡<b id="level">—</b></div><div>目标 / 剩余<b id="goal">—</b></div><div>连击<b id="combo">0</b></div></div>
+<div class="panel">🎯 今日挑战：累计获得 200 分<div id="daily">今日进度：0 / 200</div><div id="timerText" class="small">经典模式</div></div>
+<div class="panel"><b>✨ 道具状态</b><div id="powerStatus" class="small">暂无生效道具</div><div class="small">🛡 护盾：抵挡一次撞击　🐢 减速：暂时降低速度　✖2 双倍：食物分数翻倍</div></div>
+<div class="board"><canvas id="game" width="360" height="360"></canvas><div id="overlay"><div id="title">🐍 贪吃蛇 6.0</div><small id="subtitle">选择模式，开始挑战！</small></div></div>
+<div id="message">🍎 普通食物 +10　⭐ 金色食物 +50　✨ 特殊道具随机出现</div>
+<div><button onclick="start()">开始 / 重新开始</button><button class="secondary" onclick="pause()">暂停 / 继续</button><button class="secondary" onclick="toggleSound()" id="sound">🔊 音效开</button></div>
+<div class="controls"><span></span><button onclick="turn(0,-1)">↑</button><span></span><button onclick="turn(-1,0)">←</button><button onclick="turn(0,1)">↓</button><button onclick="turn(1,0)">→</button></div>
+<div class="panel"><b>📅 每日任务</b><div id="missionText" style="margin:8px">今日任务加载中…</div><div id="missionProgress" class="small"></div></div>
+<div class="panel"><b>🏆 本机排行榜（前五名）</b><ol id="ranking"><li>暂无记录</li></ol><div class="small">记录保存在当前浏览器中</div></div>
+<div class="panel"><b>🎖️ 成就墙</b><div id="achievements" class="small">尚未解锁成就</div></div>
 <div class="footer">触屏滑动控制 · 电脑方向键 / WASD 控制</div>
 </main>
 <script>
-const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
-const N=18,S=20;
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),N=18,S=20,$=id=>document.getElementById(id);
 const modes={easy:{base:180,obstacles:5},normal:{base:135,obstacles:12},hard:{base:100,obstacles:22}};
 const themes={forest:{bg:"#172820",grid:"#1d3528",border:"#477d55"},night:{bg:"#10172b",grid:"#1b2944",border:"#526baf"},desert:{bg:"#493b25",grid:"#604d30",border:"#b18b48"}};
 const skins={green:["#a0ff9b","#48c96b"],blue:["#b5edff","#43a9df"],purple:["#edbaff","#a65bd5"],rainbow:["#ff9cdb","#7e8cff"]};
-const $=id=>document.getElementById(id);
-let snake=[],food=null,gold=null,obstacles=[],dir={x:1,y:0},next={x:1,y:0};
-let score=0,best=0,timer=null,running=false,paused=false,sound=true,revived=false,goldTimer=null;
-let mode="classic",levelNo=1,combo=0,lastEat=0,timeLeft=60,timeTimer=null,levelTarget=5;
 const levelGoals=[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,22,24,26,30];
-const unlockedKey="snakeV5Achievements",rankingKey="snakeV5Ranking";
-function dailyKey(){return "snakeDaily_"+new Date().toLocaleDateString("en-CA")}
+const achievementNames={first:"初次进食",combo:"连击达人（5连击）",play:"坚持挑战",time:"限时挑战完成",alllevels:"通关大师（20关）",score100:"百分快手",power:"道具收藏家",mission:"任务达人"};
+const achievementKey="snakeV6Achievements",rankingKey="snakeV6Ranking";
+let snake=[],food=null,gold=null,bonusFood=null,obstacles=[],dir={x:1,y:0},next={x:1,y:0};
+let score=0,best=0,timer=null,running=false,paused=false,sound=true,revived=false,goldTimer=null,mode="classic",levelNo=1,combo=0,lastEat=0,timeLeft=60,levelTarget=5;
+let shield=0,slowUntil=0,doubleUntil=0,powerTimer=null,mission=null,missionCount=0,missionClaimed=false,recordBroken=false;
+function today(){return new Date().toLocaleDateString("en-CA")}
+function dailyKey(){return "snakeDaily_"+today()}
+function missionKey(){return "snakeV6Mission_"+today()}
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)}
 function loadDaily(){let v=Number(localStorage.getItem(dailyKey())||0);$("daily").textContent=v>=200?"🏆 今日挑战完成！":"今日进度："+Math.min(v,200)+" / 200"}
 function addDaily(p){localStorage.setItem(dailyKey(),Number(localStorage.getItem(dailyKey())||0)+p);loadDaily()}
 function bestKey(){return "snakeBestV4_"+$("difficulty").value}
@@ -125,50 +70,55 @@ function loadSettings(){["skin","theme","difficulty"].forEach(id=>{let v=localSt
 function saveSettings(){["skin","theme","difficulty"].forEach(id=>localStorage.setItem("snake_"+id,$(id).value));applyTheme();loadBest()}
 function applyTheme(){let t=themes[$("theme").value];document.body.style.background=$("theme").value==="night"?"#0b1020":$("theme").value==="desert"?"#302719":"#101b16";canvas.style.background=t.bg;canvas.style.borderColor=t.border;draw()}
 ["skin","theme","difficulty"].forEach(id=>$(id).addEventListener("change",()=>{saveSettings();if(running)start()}));
-function beep(freq){if(!sound)return;try{let AC=window.AudioContext||window.webkitAudioContext,a=new AC(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;g.gain.value=.06;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.12);o.onended=()=>a.close()}catch(e){}}
+function beep(freq){if(!sound)return;try{let A=window.AudioContext||window.webkitAudioContext,a=new A(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;g.gain.value=.05;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.1);o.onended=()=>a.close()}catch(e){}}
 function toggleSound(){sound=!sound;$("sound").textContent=sound?"🔊 音效开":"🔇 音效关";if(sound)beep(600)}
-function occupied(x,y){return snake.some(p=>p.x===x&&p.y===y)||obstacles.some(p=>p.x===x&&p.y===y)||(food&&food.x===x&&food.y===y)||(gold&&gold.x===x&&gold.y===y)}
+function occupied(x,y){return snake.some(p=>p.x===x&&p.y===y)||obstacles.some(p=>p.x===x&&p.y===y)||[food,gold,bonusFood].some(p=>p&&p.x===x&&p.y===y)}
 function randomPosition(){let p,tries=0;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};if(++tries>1000)return{x:0,y:0}}while(occupied(p.x,p.y));return p}
-function placeFood(){food=randomPosition()}
-function placeGold(){gold=randomPosition()}
+function placeFood(){food=randomPosition()}function placeGold(){gold=randomPosition()}
 function makeObstacles(count){obstacles=[];for(let i=0;i<count;i++){let p,tries=0;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};if(++tries>1000)break}while(occupied(p.x,p.y)||(Math.abs(p.x-9)<3&&Math.abs(p.y-9)<3));if(tries<=1000)obstacles.push(p)}}
 function draw(){let t=themes[$("theme").value];ctx.clearRect(0,0,360,360);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if((x+y)%2===0){ctx.fillStyle=t.grid;ctx.fillRect(x*S,y*S,S,S)}
 obstacles.forEach(p=>{ctx.fillStyle="#777d83";ctx.fillRect(p.x*S+2,p.y*S+2,S-4,S-4);ctx.fillStyle="#b4bbc0";ctx.fillRect(p.x*S+5,p.y*S+5,10,10)});
 if(food){ctx.fillStyle="#ff5555";ctx.beginPath();ctx.arc(food.x*S+10,food.y*S+10,8,0,Math.PI*2);ctx.fill()}
 if(gold){ctx.fillStyle="#ffd43b";ctx.beginPath();ctx.arc(gold.x*S+10,gold.y*S+10,9,0,Math.PI*2);ctx.fill()}
+if(bonusFood){ctx.fillStyle=bonusFood.type==="shield"?"#67d9ff":bonusFood.type==="slow"?"#b5d68a":"#ff8be8";ctx.beginPath();ctx.arc(bonusFood.x*S+10,bonusFood.y*S+10,9,0,Math.PI*2);ctx.fill();ctx.fillStyle="#172820";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText(bonusFood.type==="shield"?"盾":bonusFood.type==="slow"?"慢":"2x",bonusFood.x*S+10,bonusFood.y*S+14)}
 let colors=skins[$("skin").value];snake.forEach((p,i)=>{ctx.fillStyle=$("skin").value==="rainbow"?`hsl(${(i*18+score*2)%360},85%,65%)`:i===0?colors[0]:colors[1];ctx.fillRect(p.x*S+1,p.y*S+1,S-2,S-2);if(i===0){ctx.fillStyle="#173d22";ctx.fillRect(p.x*S+5,p.y*S+5,3,3);ctx.fillRect(p.x*S+12,p.y*S+5,3,3)}})}
-function interval(){let m=modes[$("difficulty").value];return Math.max(55,m.base-Math.floor(score/50)*5)}
+function interval(){let base=modes[$("difficulty").value].base-Math.floor(score/50)*5;return Math.max(55,(Date.now()<slowUntil?base*1.55:base))}
 function updateSpeed(){$("speed").textContent=Math.floor((modes[$("difficulty").value].base-interval())/5)+1}
-function setMode(m){mode=m;["classic","level","time"].forEach(x=>$(x+"Btn").classList.toggle("active",x===m));$("timerText").textContent=m==="classic"?"经典模式":m==="level"?"闯关模式：20关":"限时挑战：60秒";$("level").textContent=m==="level"?levelNo+"/20":"—";$("goal").textContent=m==="level"?levelTarget+"个":"—";if(running)start()}
-function start(){clearInterval(timer);clearInterval(timeTimer);clearTimeout(goldTimer);snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};next={x:1,y:0};score=0;combo=0;lastEat=0;running=true;paused=false;revived=false;gold=null;timeLeft=60;
-if(mode==="level"){levelTarget=levelGoals[levelNo-1];$("level").textContent=levelNo+"/20";$("goal").textContent=levelTarget+"个"}else{$("level").textContent="—";$("goal").textContent="—"}
-$("combo").textContent="0";$("score").textContent="0";$("message").textContent=mode==="level"?"第 "+levelNo+" 关开始！":mode==="time"?"60秒挑战开始！":"开始挑战！";$("overlay").style.display="none";
-makeObstacles(mode==="level"?Math.min(5+Math.floor(levelNo/2),25):modes[$("difficulty").value].obstacles);placeFood();draw();updateSpeed();timer=setInterval(step,interval());
-if(mode==="time"){updateTime();timeTimer=setInterval(()=>{if(!running||paused)return;timeLeft--;updateTime();if(timeLeft<=0)finishTime()},1000)}
-beep(500)}
+function setMode(m){mode=m;["classic","level","time"].forEach(x=>$(x+"Btn").classList.toggle("active",x===m));$("timerText").textContent=m==="classic"?"经典模式":m==="level"?"闯关模式：20关":"限时挑战：60秒";if(running)start()}
+function start(){clearInterval(timer);clearInterval(powerTimer);clearTimeout(goldTimer);snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};next={x:1,y:0};score=0;combo=0;lastEat=0;running=true;paused=false;revived=false;gold=null;bonusFood=null;shield=0;slowUntil=0;doubleUntil=0;timeLeft=60;recordBroken=false;
+if(mode==="level"){levelNo=1;levelTarget=levelGoals[0];$("level").textContent="1/20";$("goal").textContent=levelTarget}else{$("level").textContent="—";$("goal").textContent="—"}
+$("combo").textContent="0";$("score").textContent="0";$("message").textContent=mode==="level"?"第1关开始！":mode==="time"?"60秒挑战开始！":"开始挑战！";$("overlay").style.display="none";$("powerStatus").textContent="暂无生效道具";
+makeObstacles(mode==="level"?5:modes[$("difficulty").value].obstacles);placeFood();draw();updateSpeed();timer=setInterval(step,interval());
+if(mode==="time"){updateTime();powerTimer=setInterval(()=>{if(!running||paused)return;timeLeft--;updateTime();if(timeLeft<=0)finishTime()},1000)}beep(500)}
 function updateTime(){$("timerText").textContent=mode==="time"?"⏱️ 剩余："+timeLeft+"秒":mode==="level"?"闯关模式：第"+levelNo+"关":"经典模式"}
 function turn(x,y){if(!running||paused)return;if(x!==-dir.x||y!==-dir.y)next={x,y}}
 function pause(){if(!running)return;paused=!paused;clearInterval(timer);if(paused){$("title").textContent="⏸ 已暂停";$("subtitle").textContent="点击继续按钮恢复游戏";$("overlay").style.display="flex"}else{$("overlay").style.display="none";timer=setInterval(step,interval())}}
-function finishTime(){clearInterval(timer);clearInterval(timeTimer);running=false;paused=false;saveRecord(score);$("title").textContent="⏱️ 时间到！";$("subtitle").textContent="60秒最终得分："+score;$("overlay").style.display="flex";$("message").textContent="挑战结束！看看排行榜吧。";unlock("time")}
-function gameOver(){clearInterval(timer);if(!revived&&mode!=="time"){revived=true;snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};next={x:1,y:0};obstacles=obstacles.filter(p=>Math.abs(p.x-9)>2||Math.abs(p.y-9)>2);gold=null;placeFood();$("message").textContent="❤️ 复活成功！本局复活机会已用完。";draw();beep(500);timer=setInterval(step,interval());return}
-running=false;paused=false;clearInterval(timer);clearInterval(timeTimer);clearTimeout(goldTimer);saveRecord(score);$("title").textContent="💥 游戏结束";$("subtitle").textContent="最终得分："+score;$("overlay").style.display="flex";$("message").textContent="本局结束，再挑战一次！";beep(160);unlock("play")}
-function addScore(points){score+=points;$("score").textContent=score;addDaily(points);if(score>=100)unlock("score100");if(score>best){best=score;localStorage.setItem(bestKey(),best);$("best").textContent=best}updateSpeed()}
-function eat(points){unlock("first");let now=Date.now();combo=now-lastEat<3500?combo+1:1;lastEat=now;let bonus=combo>=2?(combo-1)*5:0;addScore(points+bonus);$("combo").textContent=combo;$("message").textContent=combo>=2?"🔥 "+combo+"连击！额外奖励 +"+bonus:"吃到食物！";if(combo>=5)unlock("combo")}
-function step(){dir=next;let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};let ateGold=gold&&head.x===gold.x&&head.y===gold.y,ateFood=food&&head.x===food.x&&head.y===food.y,grow=!!(ateGold||ateFood);
+function finishTime(){clearInterval(timer);clearInterval(powerTimer);running=false;paused=false;saveRecord(score);$("title").textContent="⏱️ 时间到！";$("subtitle").textContent="60秒最终得分："+score;$("overlay").style.display="flex";$("message").textContent="挑战结束！看看排行榜吧。";unlock("time")}
+function gameOver(){clearInterval(timer);if(shield>0){shield=0;snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};next={x:1,y:0};obstacles=obstacles.filter(p=>Math.abs(p.x-9)>2||Math.abs(p.y-9)>2);$("powerStatus").textContent="护盾已抵挡一次撞击";toast("🛡 护盾生效！");beep(850);draw();timer=setInterval(step,interval());return}
+if(!revived&&mode!=="time"){revived=true;snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};next={x:1,y:0};obstacles=obstacles.filter(p=>Math.abs(p.x-9)>2||Math.abs(p.y-9)>2);gold=null;bonusFood=null;placeFood();$("message").textContent="❤️ 复活成功！本局复活机会已用完。";draw();timer=setInterval(step,interval());return}
+running=false;paused=false;clearInterval(timer);clearInterval(powerTimer);clearTimeout(goldTimer);saveRecord(score);$("title").textContent="💥 游戏结束";$("subtitle").textContent="最终得分："+score;$("overlay").style.display="flex";$("message").textContent="本局结束，再挑战一次！";beep(160);unlock("play")}
+function addScore(points){score+=points;$("score").textContent=score;addDaily(points);if(score>=100)unlock("score100");if(score>best){best=score;localStorage.setItem(bestKey(),best);$("best").textContent=best;if(!recordBroken&&score>0){recordBroken=true;toast("🏆 新纪录！"+score+"分");beep(1100)}}updateSpeed()}
+function eat(points){unlock("first");let now=Date.now();combo=now-lastEat<3500?combo+1:1;lastEat=now;let bonus=combo>=2?(combo-1)*5:0;addScore((points+bonus)*(Date.now()<doubleUntil?2:1));$("combo").textContent=combo;$("message").textContent=combo>=2?"🔥 "+combo+"连击！额外奖励 +"+bonus:"吃到食物！";if(combo>=5)unlock("combo");updateMission(1)}
+function spawnPower(){if(!bonusFood&&Math.random()<.18){bonusFood=randomPosition();bonusFood.type=["shield","slow","double"][Math.floor(Math.random()*3)];setTimeout(()=>{if(bonusFood){bonusFood=null;draw()}},7000)}}
+function applyPower(type){unlock("power");if(type==="shield"){shield=1;$("powerStatus").textContent="🛡 护盾已准备好：可抵挡一次撞击"}if(type==="slow"){slowUntil=Date.now()+8000;$("powerStatus").textContent="🐢 减速生效：8秒";clearInterval(timer);timer=setInterval(step,interval())}if(type==="double"){doubleUntil=Date.now()+10000;$("powerStatus").textContent="✖2 双倍得分：10秒"}toast(type==="shield"?"🛡 获得护盾！":type==="slow"?"🐢 速度降低！":"✖2 双倍得分开启！");bonusFood=null;beep(950)}
+function step(){dir=next;let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};let ateGold=gold&&head.x===gold.x&&head.y===gold.y,ateFood=food&&head.x===food.x&&head.y===food.y,atePower=bonusFood&&head.x===bonusFood.x&&head.y===bonusFood.y,grow=!!(ateGold||ateFood||atePower);
 if(head.x<0||head.x>=N||head.y<0||head.y>=N||obstacles.some(p=>p.x===head.x&&p.y===head.y)||snake.some((p,i)=>i<(grow?snake.length:snake.length-1)&&p.x===head.x&&p.y===head.y)){gameOver();return}
 snake.unshift(head);
-if(ateFood){eat(10);beep(700);placeFood();if(mode==="level"){levelTarget--; $("goal").textContent=levelTarget;if(levelTarget<=0){if(levelNo>=20){running=false;clearInterval(timer);unlock("alllevels");$("title").textContent="🏆 全部通关！";$("subtitle").textContent="恭喜完成20关！总分："+score;$("overlay").style.display="flex";saveRecord(score);return}levelNo++;$("message").textContent="🎉 过关！准备进入第"+levelNo+"关";clearInterval(timer);setTimeout(()=>{if(running)startLevelNext()},900);return}}if(!gold&&Math.random()<.45){placeGold();clearTimeout(goldTimer);goldTimer=setTimeout(()=>{gold=null;draw()},6500)}}
-else if(ateGold){eat(50);beep(1000);gold=null;clearTimeout(goldTimer)}else snake.pop();
-draw();clearInterval(timer);timer=setInterval(step,interval())}
-function startLevelNext(){if(mode!=="level")return;let keep=score;clearInterval(timer);clearTimeout(goldTimer);snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};next={x:1,y:0};gold=null;levelTarget=levelGoals[levelNo-1];$("level").textContent=levelNo+"/20";$("goal").textContent=levelTarget;$("combo").textContent=combo;makeObstacles(Math.min(5+Math.floor(levelNo/2),25));placeFood();draw();$("message").textContent="第"+levelNo+"关！目标吃掉"+levelTarget+"个食物";timer=setInterval(step,interval())}
-function saveRecord(v){if(!v)return;let a=[];try{a=JSON.parse(localStorage.getItem(rankingKey)||"[]")}catch(e){}a.push({score:v,date:new Date().toLocaleDateString()});a.sort((x,y)=>y.score-x.score);a=a.slice(0,5);localStorage.setItem(rankingKey,JSON.stringify(a));renderRanking()}
+if(ateFood){eat(10);beep(700);placeFood();if(mode==="level"){levelTarget--;$("goal").textContent=levelTarget;if(levelTarget<=0){if(levelNo>=20){running=false;clearInterval(timer);unlock("alllevels");$("title").textContent="🏆 全部通关！";$("subtitle").textContent="恭喜完成20关！总分："+score;$("overlay").style.display="flex";saveRecord(score);return}levelNo++;$("message").textContent="🎉 过关！进入第"+levelNo+"关";clearInterval(timer);setTimeout(()=>{if(running)startLevelNext()},900);return}}if(!gold&&Math.random()<.35){placeGold();clearTimeout(goldTimer);goldTimer=setTimeout(()=>{gold=null;draw()},6500)}spawnPower()}
+else if(ateGold){eat(50);beep(1000);gold=null;clearTimeout(goldTimer)}
+else if(atePower){applyPower(bonusFood.type);updateMission(1)}
+else snake.pop();
+draw();clearInterval(timer);timer=setInterval(step,interval());updateSpeed()}
+function startLevelNext(){if(mode!=="level")return;clearInterval(timer);clearTimeout(goldTimer);snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};next={x:1,y:0};gold=null;bonusFood=null;levelTarget=levelGoals[levelNo-1];$("level").textContent=levelNo+"/20";$("goal").textContent=levelTarget;makeObstacles(Math.min(5+Math.floor(levelNo/2),25));placeFood();draw();$("message").textContent="第"+levelNo+"关！目标吃掉"+levelTarget+"个食物";timer=setInterval(step,interval())}
+function saveRecord(v){if(!v)return;let a=[];try{a=JSON.parse(localStorage.getItem(rankingKey)||"[]")}catch(e){}a.push({score:v,date:new Date().toLocaleDateString()});a.sort((x,y)=>y.score-x.score);localStorage.setItem(rankingKey,JSON.stringify(a.slice(0,5)));renderRanking()}
 function renderRanking(){let a=[];try{a=JSON.parse(localStorage.getItem(rankingKey)||"[]")}catch(e){}$("ranking").innerHTML=a.length?a.map(x=>"<li>"+x.score+"分 <span class='small'>("+x.date+")</span></li>").join(""):"<li>暂无记录</li>"}
-const achievementNames={first:"初次进食",combo:"连击达人（5连击）",play:"坚持挑战",time:"限时挑战完成",alllevels:"通关大师（20关）",score100:"百分快手"};
-function unlock(k){let a=[];try{a=JSON.parse(localStorage.getItem(unlockedKey)||"[]")}catch(e){}if(!a.includes(k)){a.push(k);localStorage.setItem(unlockedKey,JSON.stringify(a));renderAchievements();$("message").textContent="🎖️ 解锁成就："+achievementNames[k]}}
-function renderAchievements(){let a=[];try{a=JSON.parse(localStorage.getItem(unlockedKey)||"[]")}catch(e){}$("achievements").textContent=a.length?a.map(k=>"🏅 "+achievementNames[k]).join("　"):"尚未解锁成就"}
-document.addEventListener("keydown",e=>{let keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};if(keys[e.key]){e.preventDefault();turn(...keys[e.key])}if(e.code==="Space"){e.preventDefault();pause()}});
+function unlock(k){let a=[];try{a=JSON.parse(localStorage.getItem(achievementKey)||"[]")}catch(e){}if(!a.includes(k)){a.push(k);localStorage.setItem(achievementKey,JSON.stringify(a));renderAchievements();toast("🎖️ 解锁成就："+achievementNames[k])}}
+function renderAchievements(){let a=[];try{a=JSON.parse(localStorage.getItem(achievementKey)||"[]")}catch(e){}$("achievements").textContent=a.length?a.map(k=>"🏅 "+achievementNames[k]).join("　"):"尚未解锁成就"}
+const missionPool=[{id:"eat10",name:"美食家：吃到10个食物",goal:10},{id:"score100",name:"分数达人：单局获得100分",goal:100},{id:"combo5",name:"连击挑战：达成5连击",goal:5},{id:"power2",name:"道具收集：吃到2个道具",goal:2}];
+function initMission(){let saved=null;try{saved=JSON.parse(localStorage.getItem(missionKey())||"null")}catch(e){}if(!saved){let pick=missionPool[Math.floor(Math.random()*missionPool.length)];saved={...pick,count:0,claimed:false};localStorage.setItem(missionKey(),JSON.stringify(saved))}mission=saved;missionCount=mission.count||0;missionClaimed=!!mission.claimed;renderMission()}
+function renderMission(){if(!mission)return;$("missionText").textContent="🎯 "+mission.name;$("missionProgress").textContent=missionClaimed?"✅ 已完成并领取奖励":("进度："+Math.min(missionCount,mission.goal)+" / "+mission.goal+"　奖励：+50分");}
+function updateMission(n){if(!mission||missionClaimed)return;let add=mission.id==="score100"?n*10:mission.id==="combo5"?combo>=5?5:0:mission.id==="power2"?bonusFood?1:n: n;missionCount+=add;if(mission.id==="score100")missionCount=score;if(mission.id==="combo5")missionCount=Math.max(missionCount,combo);if(missionCount>=mission.goal){missionCount=mission.goal;missionClaimed=true;toast("🎉 每日任务完成！奖励 +50分");addDaily(50);if(score>=0){score+=50;$("score").textContent=score;if(score>best){best=score;localStorage.setItem(bestKey(),best);$("best").textContent=best}}unlock("mission")}mission.count=missionCount;mission.claimed=missionClaimed;localStorage.setItem(missionKey(),JSON.stringify(mission));renderMission()}
+document.addEventListener("keydown",e=>{let k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};if(k[e.key]){e.preventDefault();turn(...k[e.key])}if(e.code==="Space"){e.preventDefault();pause()}});
 let sx=0,sy=0;canvas.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});canvas.addEventListener("touchend",e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<15)return;if(Math.abs(dx)>Math.abs(dy))turn(Math.sign(dx),0);else turn(0,Math.sign(dy))});
-loadSettings();loadDaily();renderRanking();renderAchievements();draw();
-</script>
-</body>
-</html>
+loadSettings();loadDaily();initMission();renderRanking();renderAchievements();draw();
+</script></body></html>
